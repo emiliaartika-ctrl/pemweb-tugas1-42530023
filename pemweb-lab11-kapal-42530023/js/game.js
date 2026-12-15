@@ -1,3 +1,4 @@
+
 // 1. Seleksi Simpul DOM Utama menggunakan ES6 const
 const GRID_SIZE = 8;
 const boardPlayerEl = document.querySelector('#board-player');
@@ -7,6 +8,11 @@ const botHpEl = document.querySelector('#bot-hp');
 const turnStatusEl = document.querySelector('#turn-indicator');
 const battleLogEl = document.querySelector('#battle-log');
 const resultModalEl = document.querySelector('#result-modal');
+
+// Tambahan: Seleksi DOM Statistik Akurasi
+const totalShotsEl = document.querySelector('#total-shots');
+const totalHitsEl = document.querySelector('#total-hits');
+const accuracyRateEl = document.querySelector('#accuracy-rate');
 
 // Konfigurasi Armada Kapal (Array of Objects ES6+) -> total 11 petak
 const FLEET_CONFIG = [
@@ -93,6 +99,17 @@ const updateScoreboard = () => {
   botHpEl.textContent = state.botHp;
 };
 
+// Tambahan: Fungsi Pembaruan Statistik Akurasi
+const updateAccuracyStats = () => {
+  const accuracy = state.totalShots === 0
+    ? 0
+    : (state.totalHits / state.totalShots) * 100;
+
+  totalShotsEl.textContent = state.totalShots;
+  totalHitsEl.textContent = state.totalHits;
+  accuracyRateEl.textContent = `${accuracy.toFixed(1)}%`;
+};
+
 const showGameOverModal = (isPlayerWin) => {
   state.isGameOver = true;
   const titleEl = document.querySelector('#modal-title');
@@ -172,10 +189,17 @@ boardBotEl.addEventListener('click', (event) => {
   state.botShots[r][c] = true;
   state.isPlayerTurn = false;
 
+  // Tambahan: Menghitung total tembakan pemain
+  state.totalShots++;
+
   const targetShip = state.botMatrix[r][c];
   if (targetShip) {
     targetShip.hit = true;
     state.botHp--;
+
+    // Tambahan: Menghitung jumlah tembakan yang HIT
+    state.totalHits++;
+
     renderAttackEffect(cell, true);
     addBattleLog(`ANDA MENEMBAK (${r + 1}, ${c + 1}) -> HIT! Mengenai ${targetShip.shipName} musuh!`);
   } else {
@@ -184,6 +208,9 @@ boardBotEl.addEventListener('click', (event) => {
   }
 
   updateScoreboard();
+
+  // Tambahan: Memperbarui statistik akurasi
+  updateAccuracyStats();
 
   if (state.botHp <= 0) {
     showGameOverModal(true);
@@ -202,6 +229,11 @@ const initGame = () => {
     botShots: createEmptyMatrix(),
     playerHp: 11,
     botHp: 11,
+
+    // Tambahan: Inisialisasi Statistik Akurasi
+    totalShots: 0,
+    totalHits: 0,
+
     isPlayerTurn: true,
     isGameOver: false
   };
@@ -215,6 +247,10 @@ const initGame = () => {
   placeShipsRandomly(state.playerMatrix, boardPlayerEl, true);
   placeShipsRandomly(state.botMatrix, boardBotEl, false);
   updateScoreboard();
+
+  // Tambahan: Reset tampilan statistik menjadi nol
+  updateAccuracyStats();
+
   addBattleLog('Pertempuran dimulai! Bidik koordinat pada Radar Musuh.');
 };
 

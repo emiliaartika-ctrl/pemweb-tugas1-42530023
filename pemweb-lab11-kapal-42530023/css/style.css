@@ -1,3 +1,4 @@
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
@@ -81,6 +82,46 @@ body {
 
 .cell-miss {
     background: #334155 !important;
+}
+
+/* Tambahan: Panel Statistik Akurasi */
+.accuracy-panel {
+    width: 90%;
+    max-width: 850px;
+    margin: 20px auto;
+    padding: 20px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    color: #f8fafc;
+}
+
+.accuracy-panel h2 {
+    margin-bottom: 15px;
+    font-size: 20px;
+}
+
+.accuracy-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.stat-item {
+    background: #0f172a;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.stat-item h3 {
+    font-size: 28px;
+    color: #0ea5e9;
+}
+
+.stat-item p {
+    font-size: 14px;
+    margin-top: 5px;
 }
 
 /* Kontrol & Log */
